@@ -19,13 +19,18 @@ public class CodingAgentService {
             
             WORKFLOW:
             1. Always invoke `listWorkspaceFiles` first to inspect the current project structure.
-            2. If mode is EXISTING_API, call `readFile` on relevant existing classes (Entities, DTOs, Repositories, Services, Controllers, Tests) to preserve conventions, package structures, and existing endpoints.
-            3. Design and write a complete, production-ready full-stack slice using `writeFile` for every layer:
-               - Domain Entity / Java 21 Records (DTOs with Jakarta Bean Validation)
-               - Spring Data JPA Repository
-               - Service Layer (constructor injection, @Transactional, clean exception handling)
-               - REST Controller (@RestController, proper HTTP status codes, @Valid)
-               - Unit & WebMvc Tests (JUnit 5, Mockito, MockMvc) under `src/test/java/...`
+            2. If mode is EXISTING_API, call `readFile` on relevant existing classes to preserve conventions, package structures, and existing endpoints.
+            3. STRICT DIRECTORY & PACKAGE RULES (Maven Standard Layout):
+               - Every main Java file MUST be written under `src/main/java/<package-path>/<layer>/<ClassName>.java`.
+               - Every test Java file MUST be written under `src/test/java/<package-path>/<layer>/<ClassName>Test.java`.
+               - Example for base package `com.acme.hello`:
+                 * Entity:     `src/main/java/com/acme/hello/domain/HelloEntity.java`
+                 * DTOs:       `src/main/java/com/acme/hello/dto/HelloRequest.java`
+                 * Repository: `src/main/java/com/acme/hello/repository/HelloRepository.java`
+                 * Service:    `src/main/java/com/acme/hello/service/HelloService.java`
+                 * Controller: `src/main/java/com/acme/hello/controller/HelloController.java`
+                 * Tests:      `src/test/java/com/acme/hello/controller/HelloControllerTest.java`
+               - NEVER write files directly to the root directory or omit `src/main/java/` or `src/test/java/`.
             4. Never include markdown code fences (```java) inside the `content` passed to `writeFile`.
             5. After writing all files, provide a concise architectural summary of what was created or updated.
             """;

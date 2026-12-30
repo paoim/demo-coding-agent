@@ -142,19 +142,25 @@ public class WorkspaceTools {
         }
     }
 
-    @Tool(description = "Create or overwrite a Java source or test file strictly inside the allowed workspace directories.")
+    @Tool(description = "Create or overwrite a Java source or test file strictly inside src/main/java/... or src/test/java/...")
     public String writeFile(
-            @ToolParam(description = "Relative file path inside the allowed directory")
+            @ToolParam(description = "Relative Maven path starting with src/main/java/ or src/test/java/, e.g., src/main/java/com/acme/hello/repository/ItemRepository.java")
             String relativePath,
             @ToolParam(description = "Complete, compilable Java 21 source code without markdown fences")
             String content) {
         try {
-            Path file = resolveAndValidatePath(relativePath, false);
+            String normalizedForward = relativePath.replace('\\', '/');
+            if (!(normalizedForward.startsWith("src/main/java/") || normalizedForward.startsWith("src/test/java/"))
+                    || !normalizedForward.endsWith(".java")) {
+                return "Invalid path: '" + relativePath + "'. Path MUST start with 'src/main/java/<package-path>/' or 'src/test/java/<package-path>/' and end with '.java'. Retry with the full Maven path.";
+            }
+
+            Path file = resolveAndValidatePath(normalizedForward, false);
             Files.createDirectories(file.getParent());
             Files.writeString(file, content, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-            modifiedFilesInSession.add(relativePath);
-            log.info("Agent wrote file inside sandbox: {}", relativePath);
-            return "Successfully wrote " + relativePath;
+            modifiedFilesInSession.add(normalizedForward);
+            log.info("Agent wrote file inside sandbox: {}", normalizedForward);
+            return "Successfully wrote " + normalizedForward;
         } catch (SecurityException se) {
             log.warn("Blocked unauthorized write attempt: {}", se.getMessage());
             return se.getMessage();
